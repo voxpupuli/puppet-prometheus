@@ -21,6 +21,7 @@ class prometheus::server (
   Hash $global_config                                                           = $prometheus::global_config,
   Boolean $enable_otlp_receiver                                                 = $prometheus::enable_otlp_receiver,
   Hash $otlp_config                                                             = $prometheus::otlp_config,
+  Hash $storage_config                                                          = $prometheus::storage_config,
   Array $rule_files                                                             = $prometheus::rule_files,
   Array $scrape_configs                                                         = $prometheus::scrape_configs,
   Optional[Array] $scrape_config_files                                          = $prometheus::scrape_config_files,
