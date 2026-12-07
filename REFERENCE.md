@@ -2912,7 +2912,7 @@ Data type: `String[1]`
 
 The binary release version
 
-Default value: `'0.29.1'`
+Default value: `'0.30.0'`
 
 ##### <a name="-prometheus--blackbox_exporter--config_mode"></a>`config_mode`
 
@@ -8036,7 +8036,7 @@ Data type: `String[1]`
 
 The binary release version
 
-Default value: `'1.5.3'`
+Default value: `'1.5.4'`
 
 ##### <a name="-prometheus--nginx_prometheus_exporter--proxy_server"></a>`proxy_server`
 
