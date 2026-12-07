@@ -52,6 +52,11 @@ class prometheus::config {
     'storage.tsdb.no-lockfile'                 => $prometheus::storage_no_lockfile,
     'storage.tsdb.allow-overlapping-blocks'    => $prometheus::storage_allow_overlapping_blocks,
     'storage.tsdb.wal-compression'             => $prometheus::storage_wal_compression,
+    'storage.agent.path'                       => $prometheus::server::localstorage,
+    'storage.agent.no-lockfile'                => $prometheus::storage_no_lockfile,
+    'storage.agent.wal-compression'            => $prometheus::storage_wal_compression,
+    'storage.agent.retention.min-time'         => $prometheus::storage_agent_retention_min_time,
+    'storage.agent.retention.max-time'         => $prometheus::storage_agent_retention_max_time,
     'storage.remote.flush-deadline'            => $prometheus::storage_flush_deadline,
     'storage.remote.read-sample-limit'         => $prometheus::storage_read_sample_limit,
     'storage.remote.read-concurrent-limit'     => $prometheus::storage_read_concurrent_limit,
@@ -69,8 +74,21 @@ class prometheus::config {
     'log.format'                               => $prometheus::log_format,
   }
 
+  # Each mode refuses to start with the flags of the other one
+  if $prometheus::server::mode == 'agent' {
+    # Agent mode is a regular flag since Prometheus 3.0.0, a feature flag before
+    $mode_flags = versioncmp($prometheus::server::version, '3.0.0') ? {
+      -1      => { 'enable-feature' => 'agent' },
+      default => { 'agent' => true },
+    }
+    $excluded_flags = '^(storage\.tsdb\.|storage\.remote\.read-|rules\.|alertmanager\.notification-|query\.)'
+  } else {
+    $mode_flags = {}
+    $excluded_flags = '^storage\.agent\.'
+  }
+
   $extra_options = [$prometheus::server::extra_options].filter |$opts| { $opts and $opts != '' }
-  $flags         =  $command_line_flags
+  $flags         =  ($mode_flags + $command_line_flags.filter |$flag, $value| { $flag !~ $excluded_flags })
   .filter |$flag, $value| {
     $value ? {
       Boolean => $value,
@@ -210,7 +228,9 @@ class prometheus::config {
     }
   }
 
-  if versioncmp($prometheus::server::version, '2.0.0') >= 0 {
+  if $prometheus::server::mode == 'agent' {
+    $cfg_verify_cmd = 'check config --agent'
+  } elsif versioncmp($prometheus::server::version, '2.0.0') >= 0 {
     $cfg_verify_cmd = 'check config'
   } else {
     $cfg_verify_cmd = 'check-config'

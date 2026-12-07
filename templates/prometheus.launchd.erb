@@ -15,14 +15,13 @@
     <key>ProgramArguments</key>
         <array>
             <string><%= scope.lookupvar('prometheus::server::bin_dir') %>/prometheus</string>
-            <string>agent</string>
-            <%- daemon_flags.each do |flag| -%>
+            <%- @flags.each do |flag| -%>
             <string><%= flag %></string>
             <%- end -%>
-<% require 'shellwords' %>
-<% for extra_option in Shellwords.split(scope.lookupvar('prometheus::server::extra_options')) %>
+            <%- require 'shellwords' -%>
+            <%- Shellwords.split(scope.lookupvar('prometheus::server::extra_options').to_s).each do |extra_option| -%>
             <string><%= extra_option %></string>
-<% end %>
+            <%- end -%>
         </array>
 </dict>
 </plist>

@@ -169,6 +169,9 @@ The following parameters are available in the `prometheus` class:
 * [`query_max_samples`](#-prometheus--query_max_samples)
 * [`log_level`](#-prometheus--log_level)
 * [`log_format`](#-prometheus--log_format)
+* [`mode`](#-prometheus--mode)
+* [`storage_agent_retention_min_time`](#-prometheus--storage_agent_retention_min_time)
+* [`storage_agent_retention_max_time`](#-prometheus--storage_agent_retention_max_time)
 * [`config_show_diff`](#-prometheus--config_show_diff)
 * [`extra_groups`](#-prometheus--extra_groups)
 * [`proxy_server`](#-prometheus--proxy_server)
@@ -865,6 +868,35 @@ Data type: `Optional[Enum['logfmt', 'json']]`
 
 --log.format=logfmt
 Output format of log messages. One of: [logfmt, json]
+
+Default value: `undef`
+
+##### <a name="-prometheus--mode"></a>`mode`
+
+Data type: `Enum['server', 'agent']`
+
+`server` (default) or `agent`. Agent mode (Prometheus >= 2.32.0) only scrapes and forwards samples
+through `remote_write`: `localstorage` becomes `--storage.agent.path`, server-only flags are dropped and
+the module fails if alerting, rule or remote read parameters are set. `version` must match the
+installed binary, as the flag is `--agent` from 3.0.0 and `--enable-feature=agent` before.
+
+Default value: `'server'`
+
+##### <a name="-prometheus--storage_agent_retention_min_time"></a>`storage_agent_retention_min_time`
+
+Data type: `Optional[String[1]]`
+
+--storage.agent.retention.min-time=<duration>
+Minimum age of samples before they are considered for deletion on WAL truncation. Agent mode only.
+
+Default value: `undef`
+
+##### <a name="-prometheus--storage_agent_retention_max_time"></a>`storage_agent_retention_max_time`
+
+Data type: `Optional[String[1]]`
+
+--storage.agent.retention.max-time=<duration>
+Maximum age of samples before they are forcibly deleted on WAL truncation. Agent mode only.
 
 Default value: `undef`
 
@@ -12054,6 +12086,7 @@ The following parameters are available in the `prometheus::server` class:
 * [`proxy_server`](#-prometheus--server--proxy_server)
 * [`proxy_type`](#-prometheus--server--proxy_type)
 * [`manage_init_file`](#-prometheus--server--manage_init_file)
+* [`mode`](#-prometheus--server--mode)
 
 ##### <a name="-prometheus--server--configname"></a>`configname`
 
@@ -12510,6 +12543,14 @@ Data type: `Boolean`
 
 
 Default value: `$prometheus::manage_init_file`
+
+##### <a name="-prometheus--server--mode"></a>`mode`
+
+Data type: `Enum['server', 'agent']`
+
+
+
+Default value: `$prometheus::mode`
 
 ### <a name="prometheus--snmp_exporter"></a>`prometheus::snmp_exporter`
 

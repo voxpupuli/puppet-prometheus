@@ -210,6 +210,17 @@
 # @param log_format
 #  --log.format=logfmt
 #  Output format of log messages. One of: [logfmt, json]
+# @param mode
+#  `server` (default) or `agent`. Agent mode (Prometheus >= 2.32.0) only scrapes and forwards samples
+#  through `remote_write`: `localstorage` becomes `--storage.agent.path`, server-only flags are dropped and
+#  the module fails if alerting, rule or remote read parameters are set. `version` must match the
+#  installed binary, as the flag is `--agent` from 3.0.0 and `--enable-feature=agent` before.
+# @param storage_agent_retention_min_time
+#  --storage.agent.retention.min-time=<duration>
+#  Minimum age of samples before they are considered for deletion on WAL truncation. Agent mode only.
+# @param storage_agent_retention_max_time
+#  --storage.agent.retention.max-time=<duration>
+#  Maximum age of samples before they are forcibly deleted on WAL truncation. Agent mode only.
 # @param config_show_diff
 #  Whether to show prometheus configuration file diff in the Puppet logs.
 # @param extra_groups Extra groups of which the user should be a part
@@ -319,6 +330,9 @@ class prometheus (
   Boolean $include_default_scrape_configs                                       = true,
   Optional[String[1]] $proxy_server                                             = undef,
   Optional[Enum['none', 'http', 'https', 'ftp']] $proxy_type                    = undef,
+  Enum['server', 'agent'] $mode                                                 = 'server',
+  Optional[String[1]] $storage_agent_retention_min_time                         = undef,
+  Optional[String[1]] $storage_agent_retention_max_time                         = undef,
 ) {
   $real_arch = $arch ? {
     'x86_64'  => 'amd64',
