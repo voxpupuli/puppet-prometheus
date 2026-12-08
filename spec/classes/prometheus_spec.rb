@@ -204,6 +204,8 @@ describe 'prometheus' do
               # 'command'     => 'systemctl reload prometheus',
               'path' => ['/usr/bin', '/bin', '/usr/sbin', '/sbin'],
               'refreshonly' => true,
+              'tries' => 3,
+              'try_sleep' => 5,
             )
           }
         end
