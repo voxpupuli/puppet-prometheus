@@ -88,7 +88,7 @@ class prometheus::server (
     }
 
     if empty($remote_write_configs) {
-      warning('prometheus: agent mode is enabled but remote_write_configs is empty, scraped samples will not be sent anywhere')
+      fail('prometheus: agent mode requires at least one remote_write target')
     }
   }
 

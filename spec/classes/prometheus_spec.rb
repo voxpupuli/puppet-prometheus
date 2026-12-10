@@ -556,6 +556,12 @@ describe 'prometheus' do
           it { is_expected.to compile.and_raise_error(%r{agent mode requires Prometheus >= 2\.32\.0}) }
         end
 
+        context 'without remote_write_configs' do
+          let(:params) { agent_params.merge(remote_write_configs: []) }
+
+          it { is_expected.to compile.and_raise_error(%r{agent mode requires at least one remote_write target}) }
+        end
+
         context 'with server-only parameters' do
           let(:params) do
             agent_params.merge(
