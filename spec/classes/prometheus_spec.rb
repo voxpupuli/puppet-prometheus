@@ -204,6 +204,8 @@ describe 'prometheus' do
               # 'command'     => 'systemctl reload prometheus',
               'path' => ['/usr/bin', '/bin', '/usr/sbin', '/sbin'],
               'refreshonly' => true,
+              'tries' => 3,
+              'try_sleep' => 5,
             )
           }
         end
@@ -483,6 +485,93 @@ describe 'prometheus' do
               )
             }
           end
+        end
+      end
+
+      context 'agent mode' do
+        systemd = facts[:service_provider] == 'systemd' && facts[:os]['name'] != 'Archlinux'
+        let(:unit) { '/etc/systemd/system/prometheus.service' }
+        let(:agent_params) do
+          {
+            manage_prometheus_server: true,
+            version: '3.8.0',
+            init_style: 'systemd',
+            mode: 'agent',
+            remote_write_configs: [{ 'url' => 'https://central.example.com/api/v1/write' }],
+          }
+        end
+        let(:params) { agent_params }
+
+        it { is_expected.to compile.with_all_deps }
+
+        it {
+          expect(subject).to contain_file('prometheus.yaml')
+            .with_validate_cmd(%r{/promtool check config --agent %$})
+            .with_content(%r{https://central\.example\.com/api/v1/write})
+            .without_content(%r{^(rule_files|alerting|remote_read):})
+        }
+
+        it { is_expected.to contain_file(unit).with_content(%r{prometheus --agent --config\.file=}).without_content(%r{--storage\.tsdb\.}) } if systemd
+
+        context 'with prometheus v2', if: systemd do
+          let(:params) { agent_params.merge(version: '2.52.0') }
+
+          it { is_expected.to contain_file(unit).with_content(%r{prometheus --enable-feature=agent --config\.file=}) }
+        end
+
+        context 'with server-only and agent flags', if: systemd do
+          let(:params) do
+            agent_params.merge(
+              localstorage: '/opt/prometheus/agent',
+              storage_retention: '14d',
+              storage_no_lockfile: true,
+              storage_wal_compression: true,
+              storage_flush_deadline: '5m',
+              storage_read_sample_limit: '5e8',
+              storage_agent_retention_min_time: '5m',
+              storage_agent_retention_max_time: '4h',
+              alert_for_grace_period: '3m',
+              alertmanager_notification_queue_capacity: '10000',
+              query_timeout: '2m',
+            )
+          end
+
+          it {
+            expect(subject).to contain_file(unit).with_content(
+              %r{^ExecStart=/usr/local/bin/prometheus --agent --config.file=/etc/prometheus/prometheus.yaml --web.console.templates=/usr/local/share/prometheus/consoles --web.console.libraries=/usr/local/share/prometheus/console_libraries --storage.agent.path=/opt/prometheus/agent --storage.agent.no-lockfile --storage.agent.wal-compression --storage.agent.retention.min-time=5m --storage.agent.retention.max-time=4h --storage.remote.flush-deadline=5m$},
+            )
+          }
+        end
+
+        context 'in server mode', if: systemd do
+          let(:params) { agent_params.merge(mode: 'server', storage_agent_retention_max_time: '4h') }
+
+          it { is_expected.to contain_file(unit).with_content(%r{--storage\.tsdb\.path=}).without_content(%r{--agent|--enable-feature=agent|--storage\.agent\.}) }
+          it { is_expected.to contain_file('prometheus.yaml').with_validate_cmd('/usr/local/bin/promtool check config %') }
+        end
+
+        context 'with prometheus < 2.32.0' do
+          let(:params) { agent_params.merge(version: '2.31.0') }
+
+          it { is_expected.to compile.and_raise_error(%r{agent mode requires Prometheus >= 2\.32\.0}) }
+        end
+
+        context 'without remote_write_configs' do
+          let(:params) { agent_params.merge(remote_write_configs: []) }
+
+          it { is_expected.to compile.and_raise_error(%r{agent mode requires at least one remote_write target}) }
+        end
+
+        context 'with server-only parameters' do
+          let(:params) do
+            agent_params.merge(
+              alerts: { 'groups' => [{ 'name' => 'test', 'rules' => [] }] },
+              rule_files: ['/etc/prometheus/rules.d/*.rules'],
+              remote_read_configs: [{ 'url' => 'https://central.example.com/api/v1/read' }],
+            )
+          end
+
+          it { is_expected.to compile.and_raise_error(%r{must be empty in agent mode: alerts, rule_files, remote_read_configs}) }
         end
       end
     end

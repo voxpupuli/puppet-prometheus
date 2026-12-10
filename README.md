@@ -18,6 +18,7 @@
     - [Example Usage](#example-usage)
     - [Monitored Nodes](#monitored-nodes)
   - [Example](#example)
+    - [Agent mode](#agent-mode)
     - [How to Automatically Generate Scrape Configs](#how-to-automatically-generate-scrape-configs)
   - [Known issues](#known-issues)
   - [Development](#development)
@@ -264,6 +265,24 @@ prometheus::alertmanager::receivers:
         send_resolved: true
         username: 'username'
 ```
+
+### Agent mode
+
+[Agent mode](https://prometheus.io/docs/prometheus/latest/prometheus_agent/) (Prometheus >= 2.32.0)
+scrapes targets and forwards the samples through `remote_write`, without local TSDB, queries, rules or alerting.
+
+```yaml
+prometheus::manage_prometheus_server: true
+prometheus::mode: 'agent'
+prometheus::storage_agent_retention_max_time: '4h'
+prometheus::remote_write_configs:
+  - url: 'https://prometheus.example.com/api/v1/write'
+```
+
+`localstorage` is then used as `--storage.agent.path`, server-only flags are not passed to the daemon and
+the module fails if `remote_write_configs` is empty, or if `alerts`, `extra_alerts`, `rule_files`,
+`alertmanagers_config`, `alert_relabel_config` or `remote_read_configs` are set. Keep `prometheus::version` in line with the installed binary, also
+with `install_method: package`: the flag is `--agent` since 3.0.0 and `--enable-feature=agent` before.
 
 ### How to Automatically Generate Scrape Configs
 

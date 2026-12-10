@@ -6,6 +6,7 @@
 <% remote_read_configs = scope.lookupvar('prometheus::server::remote_read_configs') -%>
 <% remote_write_configs = scope.lookupvar('prometheus::server::remote_write_configs') -%>
 <% tracing_config = scope.lookupvar('prometheus::server::tracing_config') -%>
+<% agent_mode = scope.lookupvar('prometheus::server::mode') == 'agent' -%>
 <% full_config = {
   'global'=>global_config,
   'rule_files'=>rule_files,
@@ -20,6 +21,8 @@ if scrape_config_files
 end
     full_config['remote_read'] = remote_read_configs
     full_config['remote_write'] = remote_write_configs
+# rule_files, alerting and remote_read are not allowed in agent mode
+full_config = full_config.reject { |k, _| %w[rule_files alerting remote_read].include?(k) } if agent_mode
 if @enable_tracing
     full_config['tracing'] = tracing_config
 end

@@ -57,6 +57,7 @@ class prometheus::server (
   Optional[String[1]] $proxy_server                                             = $prometheus::proxy_server,
   Optional[Enum['none', 'http', 'https', 'ftp']] $proxy_type                    = $prometheus::proxy_type,
   Boolean $manage_init_file                                                     = $prometheus::manage_init_file,
+  Enum['server', 'agent'] $mode                                                 = $prometheus::mode,
 ) inherits prometheus {
   $real_download_url = pick($download_url,
   "${download_url_base}/download/v${version}/${package_name}-${version}.${os}-${arch}.${download_extension}")
@@ -66,6 +67,30 @@ class prometheus::server (
   }
 
   $config_hash_real = assert_type(Hash, deep_merge($config_defaults, $config_hash))
+
+  if $mode == 'agent' {
+    if versioncmp($version, '2.32.0') < 0 {
+      fail("prometheus: agent mode requires Prometheus >= 2.32.0 (version is ${version})")
+    }
+
+    $server_only_params = {
+      'alerts'               => $alerts,
+      'extra_alerts'         => $extra_alerts,
+      'rule_files'           => $rule_files,
+      'alertmanagers_config' => $alertmanagers_config,
+      'alert_relabel_config' => $alert_relabel_config,
+      'remote_read_configs'  => $remote_read_configs,
+    }
+    $agent_incompatible_params = $server_only_params.filter |$param, $value| { !empty($value) }.keys
+
+    unless empty($agent_incompatible_params) {
+      fail("prometheus: the following parameters must be empty in agent mode: ${agent_incompatible_params.join(', ')}")
+    }
+
+    if empty($remote_write_configs) {
+      fail('prometheus: agent mode requires at least one remote_write target')
+    }
+  }
 
   file { "${config_dir}/rules":
     ensure => 'directory',
