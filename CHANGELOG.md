@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 Each new release typically also includes the latest modulesync defaults.
 These should not affect the functionality of the module.
 
+## [v17.4.0](https://github.com/voxpupuli/puppet-prometheus/tree/v17.4.0) (2026-12-15)
+
+[Full Changelog](https://github.com/voxpupuli/puppet-prometheus/compare/v17.3.0...v17.4.0)
+
+**Implemented enhancements:**
+
+- chore\(deps\): update dependency prometheus/blackbox\_exporter to v0.30.0 - abandoned [\#1139](https://github.com/voxpupuli/puppet-prometheus/pull/1139) ([pccibot](https://github.com/pccibot))
+- chore\(deps\): update dependency nginxinc/nginx-prometheus-exporter to v1.5.4 - abandoned [\#1138](https://github.com/voxpupuli/puppet-prometheus/pull/1138) ([pccibot](https://github.com/pccibot))
+- puppet/archive: Allow 9.x [\#1123](https://github.com/voxpupuli/puppet-prometheus/pull/1123) ([bastelfreak](https://github.com/bastelfreak))
+- chore\(deps\): update dependency prometheus/snmp\_exporter to v0.31.0 [\#1122](https://github.com/voxpupuli/puppet-prometheus/pull/1122) ([pccibot](https://github.com/pccibot))
+- chore\(deps\): update dependency prometheus/mysqld\_exporter to v0.21.0 [\#1119](https://github.com/voxpupuli/puppet-prometheus/pull/1119) ([pccibot](https://github.com/pccibot))
+- chore\(deps\): update dependency prometheus/memcached\_exporter to v0.18.0 [\#1118](https://github.com/voxpupuli/puppet-prometheus/pull/1118) ([pccibot](https://github.com/pccibot))
+- chore\(deps\): update dependency oliver006/redis\_exporter to v1.96.0 [\#1117](https://github.com/voxpupuli/puppet-prometheus/pull/1117) ([pccibot](https://github.com/pccibot))
+- chore\(deps\): update dependency prometheus/blackbox\_exporter to v0.29.1 [\#1116](https://github.com/voxpupuli/puppet-prometheus/pull/1116) ([pccibot](https://github.com/pccibot))
+- chore\(deps\): update dependency hm-edu/openldap-exporter to v2.9.25 [\#1111](https://github.com/voxpupuli/puppet-prometheus/pull/1111) ([pccibot](https://github.com/pccibot))
+- chore\(deps\): update dependency galexrt/dellhw\_exporter to v2 [\#1092](https://github.com/voxpupuli/puppet-prometheus/pull/1092) ([pccibot](https://github.com/pccibot))
+
+**Merged pull requests:**
+
+- feat: add support for agent mode [\#1140](https://github.com/voxpupuli/puppet-prometheus/pull/1140) ([Tonguechaude](https://github.com/Tonguechaude))
+
 ## [v17.3.0](https://github.com/voxpupuli/puppet-prometheus/tree/v17.3.0) (2026-10-28)
 
 [Full Changelog](https://github.com/voxpupuli/puppet-prometheus/compare/v17.2.0...v17.3.0)
@@ -57,19 +78,12 @@ These should not affect the functionality of the module.
 
 **Implemented enhancements:**
 
-- Add functionality to manage windows\_exporter [\#465](https://github.com/voxpupuli/puppet-prometheus/issues/465)
 - chore\(deps\): update dependency hm-edu/openldap-exporter to v2.7.0 [\#1025](https://github.com/voxpupuli/puppet-prometheus/pull/1025) ([pccibot](https://github.com/pccibot))
 - puppet/systemd: Allow 9.x [\#1022](https://github.com/voxpupuli/puppet-prometheus/pull/1022) ([towo](https://github.com/towo))
 - chore\(deps\): update dependency prometheus/memcached\_exporter to v0.15.5 [\#1021](https://github.com/voxpupuli/puppet-prometheus/pull/1021) ([pccibot](https://github.com/pccibot))
 
-**Fixed bugs:**
-
-- SysV init scripts of ::daemon are broken [\#524](https://github.com/voxpupuli/puppet-prometheus/issues/524)
-
 **Closed issues:**
 
-- SysV init script breaks on empty @options [\#633](https://github.com/voxpupuli/puppet-prometheus/issues/633)
-- add prometheus::server:purge\_rules parameter to enable purging in ${config\_dir}/rules file resource? [\#631](https://github.com/voxpupuli/puppet-prometheus/issues/631)
 - How does file\_sd\_configs work? [\#523](https://github.com/voxpupuli/puppet-prometheus/issues/523)
 
 ## [v17.1.0](https://github.com/voxpupuli/puppet-prometheus/tree/v17.1.0) (2026-01-13)
